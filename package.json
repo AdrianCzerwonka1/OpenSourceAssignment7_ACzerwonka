@@ -1,0 +1,16 @@
+{
+  "name": "week5opensource-aczerwonka",
+  "version": "1.0.0",
+  "description": "",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "hbs": "^4.2.0",
+    "mongoose": "^7.5.0",
+    "graphql": "^16.8.1",
+    "express-graphql": "^0.12.0"
+  }
+}

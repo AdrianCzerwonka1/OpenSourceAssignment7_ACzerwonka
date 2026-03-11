@@ -1,0 +1,116 @@
+<h1>All Employees</h1>
+
+<a href="/">Add New Employee</a>
+
+<br><br>
+
+<div id="deleteMsg"></div>
+
+<div id="tableContainer">
+    <p>Loading...</p>
+</div>
+
+<script>
+async function loadEmployees() {
+    const query = `
+        query {
+            getAllEmployees {
+                id
+                firstName
+                lastName
+                department
+                startDate
+                jobTitle
+                salary
+            }
+        }
+    `
+
+    try {
+        const res = await fetch('/graphql', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ query })
+        })
+
+        const data = await res.json()
+        const employees = data.data.getAllEmployees
+
+        if(employees.length === 0) {
+            document.getElementById('tableContainer').innerHTML = '<p>No employees found.</p>'
+            return
+        }
+
+        let html = `
+            <table>
+                <tr>
+                    <th>First Name</th>
+                    <th>Last Name</th>
+                    <th>Department</th>
+                    <th>Start Date</th>
+                    <th>Job Title</th>
+                    <th>Salary</th>
+                    <th>Actions</th>
+                </tr>
+        `
+
+        employees.forEach(emp => {
+            const salary = '$' + Number(emp.salary).toLocaleString()
+            html += `
+                <tr>
+                    <td>${emp.firstName}</td>
+                    <td>${emp.lastName}</td>
+                    <td>${emp.department}</td>
+                    <td>${emp.startDate}</td>
+                    <td>${emp.jobTitle}</td>
+                    <td>${salary}</td>
+                    <td>
+                        <a href="/employees/${emp.id}/edit">Update</a>
+                        &nbsp;
+                        <button onclick="deleteEmployee('${emp.id}', '${emp.firstName} ${emp.lastName}')">Delete</button>
+                    </td>
+                </tr>
+            `
+        })
+
+        html += '</table>'
+        document.getElementById('tableContainer').innerHTML = html
+
+    } catch(err) {
+        console.log(err)
+        document.getElementById('tableContainer').innerHTML = '<p>Error loading employees</p>'
+    }
+}
+
+async function deleteEmployee(id, name) {
+    if(!confirm('Delete ' + name + '?')) return
+
+    const query = `
+        mutation {
+            deleteEmployee(id: "${id}")
+        }
+    `
+
+    try {
+        const res = await fetch('/graphql', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ query })
+        })
+
+        const data = await res.json()
+
+        if(data.errors) {
+            alert('Error deleting employee')
+        } else {
+            document.getElementById('deleteMsg').innerHTML = '<h2>' + name + ' has been deleted from the database.</h2>'
+            loadEmployees()
+        }
+    } catch(err) {
+        console.log(err)
+    }
+}
+
+
+loadEmployees()
+</script>

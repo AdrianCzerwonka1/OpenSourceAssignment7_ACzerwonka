@@ -1,0 +1,90 @@
+<h1>Add New Employee</h1>
+
+<p id="msg"></p>
+
+<form id="addForm">
+
+    <label>First Name</label><br>
+    <input type="text" name="firstName" required><br><br>
+
+    <label>Last Name</label><br>
+    <input type="text" name="lastName" required><br><br>
+
+    <label>Department</label><br>
+    <select name="department" required>
+        <option value="">Select a Department</option>
+        <option value="Engineering">Engineering</option>
+        <option value="Marketing">Marketing</option>
+        <option value="Human Resources">Human Resources</option>
+        <option value="Finance">Finance</option>
+        <option value="Sales">Sales</option>
+        <option value="Operations">Operations</option>
+        <option value="Design">Design</option>
+    </select><br><br>
+
+    <label>Start Date</label><br>
+    <input type="date" name="startDate" required><br><br>
+
+    <label>Job Title</label><br>
+    <input type="text" name="jobTitle" required><br><br>
+
+    <label>Salary</label><br>
+    <input type="number" name="salary" required><br><br>
+
+    <button type="submit">Add Employee</button>
+
+</form>
+
+<script>
+document.getElementById('addForm').addEventListener('submit', async function(e) {
+    e.preventDefault()
+
+    const form = e.target
+    const firstName = form.firstName.value
+    const lastName = form.lastName.value
+    const department = form.department.value
+    const startDate = form.startDate.value
+    const jobTitle = form.jobTitle.value
+    const salary = parseFloat(form.salary.value)
+
+    const query = `
+        mutation {
+            createEmployee(
+                firstName: "${firstName}",
+                lastName: "${lastName}",
+                department: "${department}",
+                startDate: "${startDate}",
+                jobTitle: "${jobTitle}",
+                salary: ${salary}
+            ) {
+                id
+                firstName
+                lastName
+            }
+        }
+    `
+
+    try {
+        const res = await fetch('/graphql', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ query })
+        })
+
+        const data = await res.json()
+
+        if(data.errors) {
+            document.getElementById('msg').textContent = 'Error: ' + data.errors[0].message
+            document.getElementById('msg').style.color = 'red'
+        } else {
+            document.getElementById('msg').textContent = 'Employee added successfully!'
+            document.getElementById('msg').style.color = 'green'
+            form.reset()
+        }
+    } catch(err) {
+        console.log(err)
+        document.getElementById('msg').textContent = 'Something went wrong'
+        document.getElementById('msg').style.color = 'red'
+    }
+})
+</script>

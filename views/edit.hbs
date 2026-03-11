@@ -1,0 +1,129 @@
+<h1>Edit Employee</h1>
+
+<p id="msg"></p>
+
+<form id="editForm">
+
+    <label>First Name</label><br>
+    <input type="text" id="firstName" name="firstName" required><br><br>
+
+    <label>Last Name</label><br>
+    <input type="text" id="lastName" name="lastName" required><br><br>
+
+    <label>Department</label><br>
+    <select id="department" name="department" required>
+        <option value="Engineering">Engineering</option>
+        <option value="Marketing">Marketing</option>
+        <option value="Human Resources">Human Resources</option>
+        <option value="Finance">Finance</option>
+        <option value="Sales">Sales</option>
+        <option value="Operations">Operations</option>
+        <option value="Design">Design</option>
+    </select><br><br>
+
+    <label>Start Date</label><br>
+    <input type="date" id="startDate" name="startDate" required><br><br>
+
+    <label>Job Title</label><br>
+    <input type="text" id="jobTitle" name="jobTitle" required><br><br>
+
+    <label>Salary</label><br>
+    <input type="number" id="salary" name="salary" required><br><br>
+
+    <button type="submit">Update Employee</button>
+    <a href="/employees">Cancel</a>
+
+</form>
+
+<script>
+const empId = '{{id}}'
+
+// load employee data to prefill form
+async function loadEmployee() {
+    const query = `
+        query {
+            getEmployee(id: "${empId}") {
+                id
+                firstName
+                lastName
+                department
+                startDate
+                jobTitle
+                salary
+            }
+        }
+    `
+
+    try {
+        const res = await fetch('/graphql', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ query })
+        })
+
+        const data = await res.json()
+        const emp = data.data.getEmployee
+
+        document.getElementById('firstName').value = emp.firstName
+        document.getElementById('lastName').value = emp.lastName
+        document.getElementById('department').value = emp.department
+        document.getElementById('startDate').value = emp.startDate
+        document.getElementById('jobTitle').value = emp.jobTitle
+        document.getElementById('salary').value = emp.salary
+
+    } catch(err) {
+        console.log(err)
+    }
+}
+
+// submit update
+document.getElementById('editForm').addEventListener('submit', async function(e) {
+    e.preventDefault()
+
+    const firstName = document.getElementById('firstName').value
+    const lastName = document.getElementById('lastName').value
+    const department = document.getElementById('department').value
+    const startDate = document.getElementById('startDate').value
+    const jobTitle = document.getElementById('jobTitle').value
+    const salary = parseFloat(document.getElementById('salary').value)
+
+    const query = `
+        mutation {
+            updateEmployee(
+                id: "${empId}",
+                firstName: "${firstName}",
+                lastName: "${lastName}",
+                department: "${department}",
+                startDate: "${startDate}",
+                jobTitle: "${jobTitle}",
+                salary: ${salary}
+            ) {
+                id
+                firstName
+                lastName
+            }
+        }
+    `
+
+    try {
+        const res = await fetch('/graphql', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ query })
+        })
+
+        const data = await res.json()
+
+        if(data.errors) {
+            document.getElementById('msg').textContent = 'Error: ' + data.errors[0].message
+            document.getElementById('msg').style.color = 'red'
+        } else {
+            window.location.href = '/employees'
+        }
+    } catch(err) {
+        console.log(err)
+    }
+})
+
+loadEmployee()
+</script>
